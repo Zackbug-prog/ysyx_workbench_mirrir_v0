@@ -1,0 +1,4 @@
+top=top
+
+uart_tx UART_TX
+uart_rx UART_RX

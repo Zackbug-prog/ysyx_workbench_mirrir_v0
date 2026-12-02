@@ -4,7 +4,7 @@
 
 # Ignore build directories at any depth
 **/build/
-
+**/obj_dir/
 # =====================================
 # Temporary files
 # =====================================

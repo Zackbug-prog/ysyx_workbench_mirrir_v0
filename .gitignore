@@ -1,14 +1,29 @@
+# =====================================
+# Default: ignore everything
+# =====================================
 *.*
 *
 !*/
-!/nemu/*
-!/nexus-am/*
-!/nanos-lite/*
-!/navy-apps/*
-!/npc/*
+
+# =====================================
+# Allow project modules
+# =====================================
+!/nemu/**
+!/nexus-am/**
+!/nanos-lite/**
+!/navy-apps/**
+!/npc/**
+
+# =====================================
+# Allow root configuration files
+# =====================================
 !Makefile
 !README.md
 !.gitignore
 !init.sh
 !AGENTS.md
+
+# =====================================
+# Excluded modules
+# =====================================
 /nvboard
