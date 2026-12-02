@@ -1,13 +1,24 @@
-*.*
-*
-!*/
-!Makefile
-!*.mk
-!*.[cSh]
-!*.v
-!*.cc
-!*.cpp
-!.gitignore
-!README.md
-!AGENTS.md
-build/
+# =====================================
+# Build outputs
+# =====================================
+
+# Ignore build directories at any depth
+**/build/
+
+# =====================================
+# Temporary files
+# =====================================
+
+# Editor temporary files
+*~
+*.swp
+*.swo
+*.tmp
+*.bak
+
+# =====================================
+# OS generated files
+# =====================================
+
+.DS_Store
+Thumbs.db
