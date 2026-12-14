@@ -27,3 +27,4 @@
 # Excluded modules
 # =====================================
 /nvboard
+/am-kernels
