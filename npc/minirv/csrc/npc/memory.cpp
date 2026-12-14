@@ -1,69 +1,108 @@
 #include "memory.h"
-#include "../../tests/difftest/test_program.h"
+
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 static uint8_t M[MEM_SIZE];
 
-// Write a 32-bit instruction/data into memory
-static void write_init_word(uint32_t addr, uint32_t data) {
-    M[addr]     = data & 0xff;
-    M[addr + 1] = (data >> 8) & 0xff;
-    M[addr + 2] = (data >> 16) & 0xff;
-    M[addr + 3] = (data >> 24) & 0xff;
-}
+// ==========================================
+// Initialize PMEM and load binary program
+// ==========================================
 
-void pmem_init(void) {
+void pmem_init(const char *img) {
+
     memset(M, 0, sizeof(M));
 
-    // =================================
-    // Test program
-    // =================================
+    FILE *fp = fopen(img, "rb");
 
-    for (unsigned int i = 0; i < TEST_PROGRAM_SIZE; i++) {
-    	write_init_word(i * 4, test_program[i]);
-    }
-
-    write_init_word(0x100, 0x12345678);
-}
-
-// Read an aligned 32-bit word
-uint32_t pmem_read(uint32_t addr) {
-
-    addr &= ~0x3u;
-
-    if (addr > MEM_SIZE - 4) {
-        printf("Memory read out of bounds: 0x%08x\n", addr);
+    if (fp == nullptr) {
+        perror("Failed to open program image");
         exit(1);
     }
 
-    return (uint32_t)M[addr]
-         | ((uint32_t)M[addr + 1] << 8)
-         | ((uint32_t)M[addr + 2] << 16)
-         | ((uint32_t)M[addr + 3] << 24);
+    fseek(fp, 0, SEEK_END);
+    long size = ftell(fp);
+    rewind(fp);
+
+    if (size < 0 || (unsigned long)size > MEM_SIZE) {
+        printf("Invalid program size: %ld bytes\n", size);
+        fclose(fp);
+        exit(1);
+    }
+
+    size_t read_size = fread(M, 1, (size_t)size, fp);
+
+    if (read_size != (size_t)size) {
+        printf("Failed to read program image\n");
+        fclose(fp);
+        exit(1);
+    }
+
+    fclose(fp);
+
+    printf("[PMEM] Program loaded successfully!\n");
+    printf("[PMEM] Base address : 0x%08x\n", PMEM_BASE);
+    printf("[PMEM] Image size   : %ld bytes\n", size);
 }
 
+// ==========================================
+// Check physical memory address
+// ==========================================
+
+static uint32_t pmem_offset(uint32_t addr) {
+
+    if (addr < PMEM_BASE ||
+        (uint64_t)addr >= (uint64_t)PMEM_BASE + MEM_SIZE) {
+
+        printf("[PMEM] Address out of bounds: 0x%08x\n", addr);
+        exit(1);
+    }
+
+    return addr - PMEM_BASE;
+}
+
+// ==========================================
+// Read 32-bit word
+// ==========================================
+
+uint32_t pmem_read(uint32_t addr) {
+
+    uint32_t offset = pmem_offset(addr & ~0x3u);
+
+    if (offset > MEM_SIZE - 4) {
+        printf("[PMEM] Invalid read address: 0x%08x\n", addr);
+        exit(1);
+    }
+
+    return (uint32_t)M[offset]
+         | ((uint32_t)M[offset + 1] << 8)
+         | ((uint32_t)M[offset + 2] << 16)
+         | ((uint32_t)M[offset + 3] << 24);
+}
+
+// ==========================================
 // Write selected byte lanes
+// ==========================================
+
 void pmem_write(
     uint32_t addr,
     uint32_t data,
     uint8_t wmask
 ) {
 
-    addr &= ~0x3u;
+    uint32_t offset = pmem_offset(addr & ~0x3u);
 
-    if (addr > MEM_SIZE - 4) {
-        printf("Memory write out of bounds: 0x%08x\n", addr);
+    if (offset > MEM_SIZE - 4) {
+        printf("[PMEM] Invalid write address: 0x%08x\n", addr);
         exit(1);
     }
 
     for (int i = 0; i < 4; i++) {
 
         if (wmask & (1u << i)) {
-            M[addr + i] = (data >> (8 * i)) & 0xff;
+            M[offset + i] = (data >> (8 * i)) & 0xff;
         }
 
     }
 }
-

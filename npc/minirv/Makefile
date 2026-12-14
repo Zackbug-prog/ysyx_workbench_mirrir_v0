@@ -109,9 +109,10 @@ npc: $(EMU_OBJS)
 # Run NPC
 # ==========================================
 
-run-npc: npc
-	./$(BUILD_DIR)/minirv-npc
+IMG ?= ../../am-kernels/tests/cpu-tests/build/dummy-minirv-npc.bin
 
+run-npc: npc
+	./$(BUILD_DIR)/minirv-npc $(IMG)
 
 # ==========================================
 # Clean

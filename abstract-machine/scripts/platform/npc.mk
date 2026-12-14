@@ -29,3 +29,7 @@ run: insert-arg
 	echo "TODO: add command here to run simulation"
 
 .PHONY: insert-arg
+
+run: image
+	$(NPC_HOME)/minirv/build/minirv-npc $(IMAGE).bin
+

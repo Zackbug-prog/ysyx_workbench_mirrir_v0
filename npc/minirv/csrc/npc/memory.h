@@ -3,9 +3,10 @@
 
 #include <cstdint>
 
-#define MEM_SIZE (1024 * 1024)
+#define PMEM_BASE 0x80000000u
+#define MEM_SIZE (128 * 1024 * 1024)
 
-void pmem_init(void);
+void pmem_init(const char *img);
 
 uint32_t pmem_read(uint32_t addr);
 
