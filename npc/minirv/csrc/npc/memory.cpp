@@ -4,7 +4,7 @@
 #include <cstdlib>
 #include <cstring>
 
-static uint8_t M[MEM_SIZE];
+static uint8_t M[NPC_MEM_SIZE];
 
 // ==========================================
 // Initialize PMEM and load binary program
@@ -25,7 +25,7 @@ void pmem_init(const char *img) {
     long size = ftell(fp);
     rewind(fp);
 
-    if (size < 0 || (unsigned long)size > MEM_SIZE) {
+    if (size < 0 || (unsigned long)size > NPC_MEM_SIZE) {
         printf("Invalid program size: %ld bytes\n", size);
         fclose(fp);
         exit(1);
@@ -53,7 +53,7 @@ void pmem_init(const char *img) {
 static uint32_t pmem_offset(uint32_t addr) {
 
     if (addr < PMEM_BASE ||
-        (uint64_t)addr >= (uint64_t)PMEM_BASE + MEM_SIZE) {
+        (uint64_t)addr >= (uint64_t)PMEM_BASE + NPC_MEM_SIZE) {
 
         printf("[PMEM] Address out of bounds: 0x%08x\n", addr);
         exit(1);
@@ -70,7 +70,7 @@ uint32_t pmem_read(uint32_t addr) {
 
     uint32_t offset = pmem_offset(addr & ~0x3u);
 
-    if (offset > MEM_SIZE - 4) {
+    if (offset > NPC_MEM_SIZE - 4) {
         printf("[PMEM] Invalid read address: 0x%08x\n", addr);
         exit(1);
     }
@@ -93,7 +93,7 @@ void pmem_write(
 
     uint32_t offset = pmem_offset(addr & ~0x3u);
 
-    if (offset > MEM_SIZE - 4) {
+    if (offset > NPC_MEM_SIZE - 4) {
         printf("[PMEM] Invalid write address: 0x%08x\n", addr);
         exit(1);
     }

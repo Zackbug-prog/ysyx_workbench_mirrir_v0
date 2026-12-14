@@ -3,7 +3,7 @@
 CPU_state cpu;
 
 void init_cpu(void) {
-    cpu.pc = 0;
+    cpu.pc = PMEM_BASE;
 
     for (int i = 0; i < NR_GPR; i++) {
         cpu.gpr[i] = 0;

@@ -15,6 +15,7 @@ extern "C" {
 #define XLEN       32
 #define NR_GPR     16
 #define MEM_SIZE   (1024 * 1024)
+#define PMEM_BASE  0x80000000u
 
 // =============================
 // Instruction encoding
@@ -82,7 +83,8 @@ void init_cpu(void);
 // Memory functions
 // =============================
 
-void load_program(void);
+void load_program(const char *img);
+void difftest_get_state(CPU_state *state);
 uint32_t fetch_inst(void);
 
 uint8_t mem_read8(uint32_t addr);

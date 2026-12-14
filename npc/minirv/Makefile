@@ -7,45 +7,31 @@ CC = gcc
 CXX = g++
 
 CFLAGS = -std=c11 -Wall -Wextra -O2
+
 BUILD_DIR = build
 
 
 # ==========================================
-# MiniRVEMU standalone configuration
+# MiniRVEMU reference model configuration
 # ==========================================
 
 EMU_DIR = csrc/emu
 EMU_INC = $(EMU_DIR)/include
 EMU_SRC = $(EMU_DIR)/src
 
-EMU_SRCS = \
-	$(EMU_SRC)/cpu.c \
-	$(EMU_SRC)/memory.c \
-	$(EMU_SRC)/exec.c \
-	$(EMU_SRC)/main.c
-
-EMU_TARGET = $(BUILD_DIR)/minirv-emu
+EMU_OBJS = \
+	$(BUILD_DIR)/emu/cpu.o \
+	$(BUILD_DIR)/emu/memory.o \
+	$(BUILD_DIR)/emu/exec.o
 
 
 # ==========================================
-# Build standalone MiniRVEMU
+# Compile MiniRVEMU reference model
 # ==========================================
 
-all: emu
-
-emu: $(EMU_TARGET)
-
-$(EMU_TARGET): $(EMU_SRCS) $(EMU_INC)/minirv.h tests/difftest/test_program.h
-	mkdir -p $(BUILD_DIR)
-	$(CC) $(CFLAGS) -I$(EMU_INC) $(EMU_SRCS) -o $@
-
-
-# ==========================================
-# Run standalone MiniRVEMU
-# ==========================================
-
-run: emu
-	./$(EMU_TARGET)
+$(BUILD_DIR)/emu/%.o: $(EMU_SRC)/%.c $(EMU_INC)/minirv.h
+	mkdir -p $(BUILD_DIR)/emu
+	$(CC) $(CFLAGS) -I$(EMU_INC) -c $< -o $@
 
 
 # ==========================================
@@ -72,27 +58,10 @@ NPC_MDIR = $(BUILD_DIR)/obj_dir
 
 
 # ==========================================
-# MiniRVEMU reference model objects
+# Build NPC + MiniRVEMU DiffTest
 # ==========================================
 
-EMU_OBJS = \
-	$(BUILD_DIR)/emu/cpu.o \
-	$(BUILD_DIR)/emu/memory.o \
-	$(BUILD_DIR)/emu/exec.o
-
-EMU_TEST_HEADER = tests/difftest/test_program.h
-
-# Compile MiniRVEMU C files using GCC
-$(BUILD_DIR)/emu/%.o: $(EMU_SRC)/%.c $(EMU_INC)/minirv.h $(EMU_TEST_HEADER)
-	mkdir -p $(BUILD_DIR)/emu
-	$(CC) $(CFLAGS) -I$(EMU_INC) -c $< -o $@
-
-
-# ==========================================
-# Build NPC + MiniRVEMU reference model
-# ==========================================
-
-npc: $(EMU_OBJS)
+npc: $(EMU_OBJS) $(NPC_VSRC) $(NPC_CPP)
 	mkdir -p $(BUILD_DIR)
 
 	$(VERILATOR) --cc --exe --build \
@@ -114,6 +83,7 @@ IMG ?= ../../am-kernels/tests/cpu-tests/build/dummy-minirv-npc.bin
 run-npc: npc
 	./$(BUILD_DIR)/minirv-npc $(IMG)
 
+
 # ==========================================
 # Clean
 # ==========================================
@@ -126,5 +96,7 @@ clean:
 # Phony targets
 # ==========================================
 
-.PHONY: all emu run npc run-npc clean
+.PHONY: all npc run-npc clean
+
+all: npc
 

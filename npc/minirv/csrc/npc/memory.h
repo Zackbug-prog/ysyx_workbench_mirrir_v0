@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #define PMEM_BASE 0x80000000u
-#define MEM_SIZE (128 * 1024 * 1024)
+#define NPC_MEM_SIZE (128 * 1024 * 1024)
 
 void pmem_init(const char *img);
 
