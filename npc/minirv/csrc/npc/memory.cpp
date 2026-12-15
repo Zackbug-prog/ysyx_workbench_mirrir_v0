@@ -1,10 +1,26 @@
 #include "memory.h"
 
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 static uint8_t M[NPC_MEM_SIZE];
+static uint32_t uart_status = 0;
+
+#define TIMER_LO_ADDR 0x20000000u
+#define TIMER_HI_ADDR 0x20000004u
+
+#define NPC_FREQ_HZ 440000000ULL
+
+// ==========================================
+// Get elapsed time since simulation starts
+// Unit: microseconds
+// ==========================================
+
+static uint64_t get_time() {
+    return npc_cycle / (NPC_FREQ_HZ / 1000000ULL);
+}
 
 // ==========================================
 // Initialize PMEM and load binary program
@@ -66,8 +82,21 @@ static uint32_t pmem_offset(uint32_t addr) {
 // Read 32-bit word
 // ==========================================
 
+#define UART_TX_ADDR 0x10000000u
+#define UART_STATUS_ADDR 0x10000004u
+
 uint32_t pmem_read(uint32_t addr) {
 
+    if (addr == UART_STATUS_ADDR) {
+    	uart_status = (rand() & 0x07) == 0 ? 1 : 0;
+	
+	return uart_status;
+    }
+
+    if (addr == TIMER_LO_ADDR) return (uint32_t) (get_time() & 0xffffffffULL);
+
+    if (addr == TIMER_HI_ADDR) return (uint32_t) (get_time() >> 32); 
+  
     uint32_t offset = pmem_offset(addr & ~0x3u);
 
     if (offset > NPC_MEM_SIZE - 4) {

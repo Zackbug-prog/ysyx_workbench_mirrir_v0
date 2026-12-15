@@ -31,3 +31,10 @@
 /fceux-am
 /riscv-tests
 /archbench
+/eda/icsprout55-pdk/
+/eda/oss-cad-suite/
+/eda/ecc/_internal/
+
+# ECC installer and executable
+/eda/ecc/ecc
+/eda/ecc/*.tar.gz

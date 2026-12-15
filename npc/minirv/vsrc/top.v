@@ -22,8 +22,9 @@ module top (
     output wire ebreak,
     output wire illegal
 );
+    `ifdef VERILATOR
     import "DPI-C" function void npc_trap();
-
+    `endif
     // =============================
     // Fetch
     // =============================
@@ -187,7 +188,9 @@ module top (
 
     always @(posedge clk) begin
     	if (!reset && ebreak) begin
-        	npc_trap();
+        	`ifdef VERILATOR
+		npc_trap();
+		`endif
     	end
     end
     

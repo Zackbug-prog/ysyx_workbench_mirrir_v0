@@ -14,7 +14,7 @@ extern "C" {
 
 #define XLEN       32
 #define NR_GPR     16
-#define MEM_SIZE   (1024 * 1024)
+#define MEM_SIZE   (128 * 1024 * 1024)
 #define PMEM_BASE  0x80000000u
 
 // =============================
@@ -117,6 +117,8 @@ void print_cpu(void);
 // ==========================
 
 void difftest_get_state(CPU_state *state);
+void difftest_set_uart_status(uint32_t status);
+void difftest_set_timer_value(uint32_t addr, uint32_t value);
 
 #ifdef __cplusplus
 }

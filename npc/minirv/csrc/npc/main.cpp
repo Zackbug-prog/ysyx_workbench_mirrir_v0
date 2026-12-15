@@ -117,6 +117,13 @@ static bool difftest_check(
 // Main
 // ==========================================
 
+#define UART_STATUS_ADDR 0x10000004u
+
+#define TIMER_LO_ADDR 0x20000000u
+#define TIMER_HI_ADDR 0x20000004u
+
+uint64_t npc_cycle = 0;
+
 int main(int argc, char **argv) {
 
     Verilated::commandArgs(argc, argv);
@@ -190,15 +197,15 @@ int main(int argc, char **argv) {
     // 6. Simulation loop
     // --------------------------------------
 
-    const uint64_t MAX_CYCLES = 100000000;
+    const uint64_t MAX_CYCLES = 1000000000;
 
-    uint64_t cycle = 0;
+    npc_cycle = 0;
 
     int exit_code = 0;
 
     bool finished = false;
 
-    while (cycle < MAX_CYCLES && !finished) {
+    while (npc_cycle < MAX_CYCLES && !finished) {
 
         // ==================================
         // Step 1: Clock low
@@ -259,8 +266,13 @@ int main(int argc, char **argv) {
 
             top->dmem_rdata = pmem_read(top->dmem_addr);
 
-        } else {
-
+	    if (top->dmem_addr == UART_STATUS_ADDR) {
+		    difftest_set_uart_status(top->dmem_rdata);
+	    }
+	    else if (top->dmem_addr == TIMER_LO_ADDR || top->dmem_addr == TIMER_HI_ADDR) {
+		    difftest_set_timer_value(top->dmem_addr, top->dmem_rdata);
+    	    }
+        }else {
             top->dmem_rdata = 0;
         }
 
@@ -318,12 +330,14 @@ int main(int argc, char **argv) {
 
         bool ref_halted = (ref_result == 1);
 
-        cycle++;
+        npc_cycle++;
 
-	if (cycle % 1000000 == 0) {
-           printf("[NPC] Executed %lu instructions\n",
-            	(unsigned long)cycle);
-	}
+	if (npc_cycle % 100000000ULL == 0) {
+    printf("[NPC] Progress: %lu / %lu instructions\n",
+           (unsigned long)npc_cycle,
+           (unsigned long)MAX_CYCLES);
+    fflush(stdout);
+}
 
         // ==================================
         // Step 9: Compare CPU states
@@ -389,7 +403,7 @@ int main(int argc, char **argv) {
             }
 
             printf("[NPC] Total executed instructions: %lu\n",
-                   (unsigned long)cycle);
+                   (unsigned long)npc_cycle);
 
             finished = true;
             break;
@@ -400,7 +414,7 @@ int main(int argc, char **argv) {
     // 7. Timeout
     // --------------------------------------
 
-    if (!finished && cycle >= MAX_CYCLES) {
+    if (!finished && npc_cycle >= MAX_CYCLES) {
 
         printf("\n[DiffTest] Simulation timeout!\n");
 
