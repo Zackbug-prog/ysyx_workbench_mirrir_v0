@@ -190,7 +190,7 @@ int main(int argc, char **argv) {
     // 6. Simulation loop
     // --------------------------------------
 
-    const uint64_t MAX_CYCLES = 10000000;
+    const uint64_t MAX_CYCLES = 100000000;
 
     uint64_t cycle = 0;
 
@@ -319,6 +319,11 @@ int main(int argc, char **argv) {
         bool ref_halted = (ref_result == 1);
 
         cycle++;
+
+	if (cycle % 1000000 == 0) {
+           printf("[NPC] Executed %lu instructions\n",
+            	(unsigned long)cycle);
+	}
 
         // ==================================
         // Step 9: Compare CPU states

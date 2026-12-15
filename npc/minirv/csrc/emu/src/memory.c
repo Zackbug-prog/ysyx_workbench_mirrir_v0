@@ -36,8 +36,13 @@ uint8_t mem_read8(uint32_t addr) {
 // Write memory
 // ==========================================
 
+#define UART_ADDR 0x10000000u
+
 void mem_write8(uint32_t addr, uint8_t data) {
-    M[mem_offset(addr)] = data;
+    
+	if(addr == UART_ADDR) return;
+
+	M[mem_offset(addr)] = data;
 }
 
 // ==========================================

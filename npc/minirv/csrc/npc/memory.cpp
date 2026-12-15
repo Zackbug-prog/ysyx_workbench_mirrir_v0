@@ -85,11 +85,21 @@ uint32_t pmem_read(uint32_t addr) {
 // Write selected byte lanes
 // ==========================================
 
+#define UART_ADDR 0x10000000u
+
 void pmem_write(
     uint32_t addr,
     uint32_t data,
     uint8_t wmask
 ) {
+
+    if(addr  == UART_ADDR) {
+    	fputc(data & 0xff, stderr);
+	fflush(stderr);
+
+	return;
+    	
+    }
 
     uint32_t offset = pmem_offset(addr & ~0x3u);
 
