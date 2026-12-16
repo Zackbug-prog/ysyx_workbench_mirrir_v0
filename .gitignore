@@ -38,3 +38,4 @@
 # ECC installer and executable
 /eda/ecc/ecc
 /eda/ecc/*.tar.gz
+/ysyxSoC
